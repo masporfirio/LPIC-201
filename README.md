@@ -1,6 +1,7 @@
 # LPIC-201
 
-Material de estudo e práticas em VM para o exame LPIC-2 201.
+Study notes and hands-on VM labs for the LPIC-2 Exam 201.
 
-- [Labs](Labs/) — exercícios executados e resultados observados.
-- [Comandos LPIC-201](comandos%20lpic-201/README.md) — sintaxe, opções e exemplos.
+- [Lab 01 · CPU, processes, and load average](Labs/01-cpu-processes-load-average.md)
+- [Lab 02 · Memory, cache, and swap](Labs/02-memory-cache-swap.md)
+- [LPIC-201 command reference](commands-lpic-201/README.md) — syntax, options, examples, and Linux data sources.
