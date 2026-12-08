@@ -1,0 +1,13 @@
+$ free -h
+               total       usada       livre    compart.  buff/cache  disponível
+Mem.:          1,9Gi       561Mi       815Mi        14Mi       695Mi       1,4Gi
+Swap:          950Mi          0B       950Mi
+
+$ vmstat -y 1 5
+procs -----------memória--------- ---swap-- ----e/s---- -sistema- ------cpu-----
+ r  b   swpd  livre   buff  cache   si   so    bi    bo   in   cs us sy id wa st
+ 1  0      0 839776  48436 663540    0    0     0     0  198  267  0  0 99  0  0
+ 1  0      0 839776  48436 663540    0    0     0     0   91   93  0  0 100 0  0
+ 1  0      0 839776  48436 663540    0    0     0     0  117  116  0  0 100 0  0
+ 1  0      0 839776  48436 663540    0    0     0     0   75   80  0  0 100 0  0
+ 1  0      0 839776  48436 663540    0    0     0     0   90   86  0  0 100 0  0
