@@ -35,4 +35,12 @@ The transcript retains the VM's original output. In the headers, `livre` means f
 
 - [Free and vmstat terminal transcript](evidence/day-02-free-vmstat.txt)
 
+### Additional terminal captures
+
+These captures show a separate reading with 3.5 GiB of RAM, 2.1 GiB available, and 3.9 GiB of swap, with 0 B in use. The screenshot shows `vmstat -y` with one displayed row. The original five-sample run is recorded in the transcript above.
+
+- [Free, vmstat, and the start of /proc/meminfo](evidence/day-02-free-vmstat-meminfo.png)
+- [/proc/meminfo: slab, commit, and additional fields](evidence/day-02-meminfo-slab-commit.png)
+- [/proc/meminfo: huge-page fields](evidence/day-02-meminfo-huge-pages.png)
+
 [Command reference](../commands-lpic-201/README.md)
