@@ -1,0 +1,28 @@
+$ lsblk -o NAME,TYPE,SIZE,MOUNTPOINTS
+NAME   TYPE  SIZE MOUNTPOINTS
+sr0    rom  1024M
+vda    disk   20G
+├─vda1 part  512M /boot/efi
+├─vda2 part 18,6G /
+└─vda3 part  951M [SWAP]
+
+$ iostat -d -x -y vda 1 5
+Device     r/s    rkB/s  r_await      w/s    wkB/s  w_await   aqu-sz    %util
+vda       0,00     0,00     0,00     0,00     0,00     0,00     0,00     0,00
+vda       0,00     0,00     0,00     3,96    15,84     1,00     0,00     0,00
+vda       0,00     0,00     0,00     0,00     0,00     0,00     0,00     0,00
+vda       0,00     0,00     0,00     0,00     0,00     0,00     0,00     0,00
+vda       0,00     0,00     0,00     0,00     0,00     0,00     0,00     0,00
+
+$ vmstat -y 1 5
+procs -----------memória--------- ---swap-- ----e/s---- -sistema- ------cpu-----
+ r  b   swpd  livre   buff  cache   si   so    bi    bo   in   cs us sy id wa st
+ 1  0   2060 589688  56220 922652    0    0     0     0  673  757  0  0 99  0  0
+ 1  0   2060 589688  56220 922652    0    0     0     0 1232 1737  1  1 98  0  0
+ 1  0   2060 589688  56220 922652    0    0     0     0  924 1326  1  0 98  0  0
+ 1  0   2060 589688  56220 922652    0    0     0     0  157  182  0  0 100 0  0
+ 1  0   2060 589688  56220 922652    0    0     0     0   82   97  0  0 100 0  0
+
+$ df -h /
+Sist. Arq.      Tam. Usado Disp. Uso% Montado em
+/dev/vda2        19G   10G  7,2G  59% /

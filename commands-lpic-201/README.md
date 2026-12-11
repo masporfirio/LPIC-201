@@ -2,6 +2,19 @@
 
 Study reference for Debian 12. The `iostat` and `sar` examples use the `sysstat` package.
 
+## lsblk, findmnt, and df
+
+| Example | What it shows |
+| --- | --- |
+| `lsblk -o NAME,TYPE,SIZE,MOUNTPOINTS` | `-o` selects columns for device names, types, sizes, and mount points. |
+| `findmnt -T / -o SOURCE,FSTYPE,TARGET` | `-T` finds the filesystem for the specified path. `-o` selects its source, filesystem type, and mount point. |
+| `df -h /` | Space used and available on the root filesystem. `-h` uses readable powers of 1024. |
+| `df -i /` | Inode usage on the root filesystem. Use `-i` to investigate inode exhaustion. |
+
+`lsblk` reads sysfs device information, such as `/sys/block/vda/`, and the udev database. Mount points are available through `/proc/self/mountinfo`, the default source for `findmnt`. `df` uses mount information to identify the filesystem and a call such as `statvfs()` to retrieve space and inode counters.
+
+[lsblk manual](https://manpages.debian.org/bookworm/util-linux/lsblk.8.en.html) · [findmnt manual](https://manpages.debian.org/bookworm/util-linux/findmnt.8.en.html) · [df manual](https://www.gnu.org/software/coreutils/manual/html_node/df-invocation.html)
+
 ## iostat
 
 Reports aggregate CPU statistics and block device activity.
@@ -14,8 +27,11 @@ Reports aggregate CPU statistics and block device activity.
 | `iostat -c 2 5` | Five CPU reports with the same interval. |
 | `iostat -d -p ALL` | Block devices and their partitions. |
 | `iostat -dx 2 5` | Extended device statistics, including average latency and queue size. |
+| `iostat -d -x -y vda 1 5` | Extended device statistics for `vda` in five one-second reports. `-y` skips the boot summary. |
 
 By default, the first report summarizes activity since boot. Use `-y` with an interval to skip that first report and observe interval samples. [iostat manual](https://manpages.debian.org/bookworm/sysstat/iostat.1.en.html)
+
+Device counters come from files such as `/sys/block/vda/stat` or `/proc/diskstats`, depending on the options. In the extended report, `r/s` and `w/s` count operations per second, `rkB/s` and `wkB/s` measure throughput, and `r_await` and `w_await` measure average latency in milliseconds, including time queued and serviced. `aqu-sz` is the average queue length. `%util` shows how much of the interval the device was busy. For devices that handle requests in parallel, assess saturation alongside latency and queue length. [Debian sysstat source](https://sources.debian.org/src/sysstat/12.6.1-1/iostat.c/)
 
 ## sar
 
@@ -54,6 +70,8 @@ Historical sampling frequency depends on the collector configuration. On Debian,
 In its default mode, `vmstat` uses `/proc/meminfo` for memory fields and `swpd`, `/proc/vmstat` for paging and swap counters, and `/proc/stat` for CPU, runnable or blocked processes, and system events. `swpd` is current swap usage. `si` measures the rate at which pages are read from swap into RAM, and `so` measures the rate at which pages are written from RAM to swap. `vmstat` derives those rates from changes in the cumulative `pswpin` and `pswpout` counters. [vmstat source in procps](https://github.com/procps-ng/procps/blob/v4.0.2/src/vmstat.c)
 
 [free manual](https://manpages.debian.org/bookworm/procps/free.1.en.html) · [vmstat manual](https://manpages.debian.org/bookworm/procps/vmstat.8.en.html)
+
+For disk triage, check `b` (processes blocked on I/O), `bi` and `bo` (aggregate block-device traffic in KiB/s), and `wa` (CPU time accounted as I/O wait). In the default report, `b` and `wa` come from `/proc/stat`. `bi` and `bo` are derived from `pgpgin` and `pgpgout` in `/proc/vmstat`. In device mode, `vmstat -d` reads `/proc/diskstats`. [vmstat source](https://github.com/procps-ng/procps/blob/v4.0.2/src/vmstat.c)
 
 ## swapon
 
@@ -99,5 +117,8 @@ ps -eo pid,comm,rss,%mem --sort=-rss | head -n 8
 | `grep -E '^(pswpin\|pswpout\|pgfault\|pgmajfault) ' /proc/vmstat` | Read cumulative kernel counters for swap and page faults. To calculate rates, divide the change between readings by the elapsed time. |
 | `cat /proc/swaps` | List active swap areas with their size, usage, and priority. |
 | `grep -E '^(VmSize\|VmRSS\|VmSwap):' /proc/$$/status` | Show virtual memory, resident memory, and swap usage for the current shell. Substitute the target process ID for `$$`. `VmSwap` accounts for swapped private anonymous pages. |
+| `cat /proc/diskstats` | Cumulative I/O counters for block devices. Compare readings to calculate interval activity. |
+| `cat /sys/block/vda/stat` | I/O counters for the selected block device. Substitute the device name on your VM. |
+| `cat /proc/self/mountinfo` | Mount points and sources as seen by the current process. |
 
 [proc/loadavg manual](https://man7.org/linux/man-pages/man5/proc_loadavg.5.html) · [proc/stat manual](https://man7.org/linux/man-pages/man5/proc_stat.5.html) · [proc/meminfo manual](https://man7.org/linux/man-pages/man5/proc_meminfo.5.html) · [proc/vmstat manual](https://man7.org/linux/man-pages/man5/proc_vmstat.5.html) · [proc/PID/status manual](https://man7.org/linux/man-pages/man5/proc_pid_status.5.html)
